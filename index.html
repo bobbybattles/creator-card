@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Card â Oink</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    color: #333;
+    min-height: 100vh;
+  }
+  /* Loading / error states */
+  .loading-state, .error-state {
+    text-align: center;
+    padding: 80px 20px;
+    max-width: 400px;
+    width: 100%;
+  }
+  .loading-state .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid #f0f0f0;
+    border-top-color: #f952b7;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-state p { color: #999; font-size: 14px; }
+  .error-state h2 { font-size: 18px; color: #c62828; margin-bottom: 8px; }
+  .error-state p { font-size: 14px; color: #888; }
+
+  /* Kit layout */
+  .kit {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 600px;
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .header {
+    background: linear-gradient(135deg, #f952b7 0%, #ff7eb3 100%);
+    padding: 40px 32px 48px;
+    text-align: center;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 0; right: 0;
+    height: 40px;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+  }
+  .avatar {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 16px;
+    color: #f952b7;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    overflow: hidden;
+  }
+  .avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .tagline {
+    font-size: 14px;
+    color: rgba(255,255,255,0.9);
+    font-weight: 400;
+  }
+  .verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-top: 12px;
+  }
+  .verified-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #2e7d32;
+  }
+  .body {
+    padding: 20px 32px 32px;
+  }
+  .bio {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    padding: 0 12px;
+  }
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+  .cat-tag {
+    background: #fff0f7;
+    color: #d63384;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid #f9d0e8;
+  }
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #bbb;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .metric {
+    text-align: center;
+    padding: 20px 12px;
+    background: #fafafa;
+    border-radius: 12px;
+    border: 1px solid #f0f0f0;
+  }
+  .metric-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #f952b7;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .highlight-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .highlight {
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid #f0f0f0;
+    background: #fafafa;
+  }
+  .highlight-label {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .highlight-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+  }
+  .divider {
+    height: 1px;
+    background: #f0f0f0;
+    margin: 16px 0 28px;
+  }
+  .links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #f952b7;
+    border: 1.5px solid #f952b7;
+    transition: all 0.2s;
+  }
+  .link-btn:hover {
+    background: #f952b7;
+    color: #fff;
+  }
+  .footer {
+    text-align: center;
+    padding: 16px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 11px;
+    color: #ccc;
+  }
+  .footer a {
+    color: #f952b7;
+    text-decoration: none;
+  }
+
+  /* 2-col metrics grid for even numbers */
+  .metrics-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .metrics-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+</style>
+</head>
+<body>
+
+<div class="loading-state" id="loading">
+  <div class="spinner"></div>
+  <p>Loading Creator Card...</p>
+</div>
+
+<div class="error-state" id="error" style="display:none;">
+  <h2>Unable to load Creator Card</h2>
+  <p>This link may be invalid or expired. Please ask the creator for an updated link.</p>
+</div>
+
+<div class="kit" id="kit">
+  <div class="header">
+    <div class="avatar" id="avatar"></div>
+    <div class="name" id="name"></div>
+    <div class="tagline" id="tagline"></div>
+    <div class="verified-badge"><span class="verified-dot"></span> Oink Verified</div>
+  </div>
+  <div class="body">
+    <p class="bio" id="bio"></p>
+
+    <div class="categories" id="categories"></div>
+
+    <div class="section-title">Performance Snapshot</div>
+    <div class="metrics-grid" id="metrics"></div>
+
+    <div id="highlights"></div>
+
+    <div class="divider"></div>
+
+    <div class="links" id="links"></div>
+  </div>
+  <div class="footer">Generated with <a href="#">Oink</a></div>
+</div>
+
+<script>
+(function() {
+  const loadingEl = document.getElementById('loading');
+  const errorEl = document.getElementById('error');
+  const kitEl = document.getElementById('kit');
+
+  function showError() {
+    loadingEl.style.display = 'none';
+    errorEl.style.display = 'block';
+  }
+
+  function showKit() {
+    loadingEl.style.display = 'none';
+    kitEl.style.display = 'block';
+  }
+
+  // Decode data from URL hash
+  function decodeKitData() {
+    try {
+      const hash = window.location.hash.substring(1);
+      if (!hash) return null;
+      const json = decodeURIComponent(atob(hash));
+      return JSON.parse(json);
+    } catch (e) {
+      console.error('Failed to decode Creator Card data:', e);
+      return null;
+    }
+  }
+
+  // Format numbers nicely (1234 -> 1.2K, 12345 -> 12.3K, etc.)
+  function formatNum(n) {
+    if (typeof n === 'string') return n;
+    if (n == null) return 'â';
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return n.toString();
+  }
+
+  function renderKit(data) {
+    // Avatar
+    const avatarEl = document.getElementById('avatar');
+    if (data.avatarUrl) {
+      avatarEl.innerHTML = '<img src="' + data.avatarUrl + '" alt="' + (data.name || '') + '">';
+    } else {
+      // Generate initials
+      const initials = (data.name || '??').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+      avatarEl.textContent = initials;
+    }
+
+    // Name & tagline
+    document.getElementById('name').textContent = data.name || 'Creator';
+    document.getElementById('tagline').textContent = data.tagline || 'Amazon Influencer';
+
+    // Bio
+    const bioEl = document.getElementById('bio');
+    if (data.bio) {
+      bioEl.textContent = data.bio;
+    } else {
+      bioEl.style.display = 'none';
+    }
+
+    // Categories
+    const catsEl = document.getElementById('categories');
+    if (data.categories && data.categories.length > 0) {
+      data.categories.forEach(function(cat) {
+        const span = document.createElement('span');
+        span.className = 'cat-tag';
+        span.textContent = cat;
+        catsEl.appendChild(span);
+      });
+    } else {
+      catsEl.style.display = 'none';
+    }
+
+    // Primary metrics (top row of big numbers)
+    const metricsEl = document.getElementById('metrics');
+    if (data.metrics && data.metrics.length > 0) {
+      // Choose grid columns based on count
+      if (data.metrics.length === 2 || data.metrics.length === 4) {
+        metricsEl.classList.add('cols-' + data.metrics.length);
+      }
+      data.metrics.forEach(function(m) {
+        const div = document.createElement('div');
+        div.className = 'metric';
+        div.innerHTML = '<div class="metric-value">' + formatNum(m.value) + '</div>' +
+                        '<div class="metric-label">' + m.label + '</div>';
+        metricsEl.appendChild(div);
+      });
+    } else {
+      metricsEl.style.display = 'none';
+      document.querySelector('.section-title').style.display = 'none';
+    }
+
+    // Highlight pairs (key-value detail rows)
+    const highlightsEl = document.getElementById('highlights');
+    if (data.highlights && data.highlights.length > 0) {
+      // Render in rows of 2
+      for (var i = 0; i < data.highlights.length; i += 2) {
+        var row = document.createElement('div');
+        row.className = 'highlight-row';
+        for (var j = i; j < Math.min(i + 2, data.highlights.length); j++) {
+          var h = data.highlights[j];
+          var cell = document.createElement('div');
+          cell.className = 'highlight';
+          cell.innerHTML = '<div class="highlight-label">' + h.label + '</div>' +
+                           '<div class="highlight-value">' + h.value + '</div>';
+          row.appendChild(cell);
+        }
+        // If odd number on last row, add empty spacer
+        if (data.highlights.length - i === 1) {
+          var spacer = document.createElement('div');
+          row.appendChild(spacer);
+        }
+        highlightsEl.appendChild(row);
+      }
+    }
+
+    // Links
+    var linksEl = document.getElementById('links');
+    if (data.links && data.links.length > 0) {
+      data.links.forEach(function(link) {
+        var a = document.createElement('a');
+        a.className = 'link-btn';
+        a.href = link.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = link.label;
+        linksEl.appendChild(a);
+      });
+    } else {
+      linksEl.style.display = 'none';
+    }
+
+    showKit();
+  }
+
+  // Main
+  var data = decodeKitData();
+  if (!data) {
+    showError();
+    return;
+  }
+  renderKit(data);
+})();
+</script>
+</body>
+</html>
